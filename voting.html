@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pemilihan OSSIP 2026-2027</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        /* Header fixed */
+        .sticky-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            width: 100%;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        body {
+            padding-top: 90px;
+        }
+        
+        /* Foto profil */
+        .candidate-avatar-fix {
+            width: 140px;
+            height: 140px;
+            border: 5px solid white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            margin-top: -70px;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .candidate-avatar-fix img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .candidate-photo-bg {
+            height: 150px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .candidate-photo-bg.ikhwan {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        }
+        
+        .candidate-photo-bg.akhwat {
+            background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+        }
+        
+        /* Loading overlay - Diperbaiki */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            flex-direction: column;
+        }
+        
+        .loading-overlay.active {
+            display: flex;
+        }
+        
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-content {
+            text-align: center;
+            color: white;
+            padding: 20px;
+        }
+    </style>
+    
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#1e40af',
+                        accent: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-white to-indigo-50 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="sticky-header bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-2xl">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center space-x-4 mb-4 md:mb-0">
+                    <div class="bg-white/20 backdrop-blur-md p-3 rounded-2xl">
+                        <i class="fas fa-vote-yea text-white text-3xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold">
+                            PEMILIHAN OSSIP 2026-2027
+                        </h1>
+                        <p class="text-blue-100 text-sm md:text-base mt-1">Organisasi Siswa Santri Insan Pratama</p>
+                    </div>
+                </div>
+                <div class="flex flex-col items-center md:items-end">
+                    <button id="votingBtn" class="bg-white text-blue-700 hover:bg-blue-50 font-bold py-3 px-8 rounded-full transition-all duration-300 transform hover:scale-105 shadow-xl mb-2">
+                        <i class="fas fa-check-circle mr-2"></i>
+                        <span class="hidden md:inline">Mulai Voting Sekarang</span>
+                        <span class="md:hidden">Voting</span>
+                    </button>
+                    <div class="text-blue-100 text-sm flex items-center">
+                        <i class="fas fa-users mr-2"></i>
+                        <span>6 Kandidat | 3 Ikhwan | 3 Akhwat</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8 md:py-12 flex-grow">
+        <!-- Welcome Section -->
+        <section class="text-center mb-16">
+            <div class="inline-block p-1 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mb-6">
+                <div class="bg-white p-2 rounded-full">
+                    <i class="fas fa-star text-blue-600 text-2xl"></i>
+                </div>
+            </div>
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+                Selamat Datang di Pemilihan OSSIP
+            </h2>
+            <p class="text-xl text-gray-700 max-w-3xl mx-auto mb-8">
+                Mari berpartisipasi dalam pemilihan Organisasi Siswa Santri Insan Pratama (OSSIP) periode 2026-2027. 
+                Pilihlah kandidat terbaik untuk memimpin sekolah kita ke arah yang lebih baik.
+            </p>
+        </section>
+
+        <!-- Start Voting Button -->
+        <section class="text-center mb-20">
+            <div class="relative inline-block mb-12">
+                <div class="absolute -inset-4 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full blur-xl opacity-30"></div>
+                <button onclick="startVotingNow()" class="relative bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 hover:from-blue-700 hover:via-blue-800 hover:to-indigo-800 text-white font-bold py-6 px-16 rounded-full text-2xl transition-all duration-300 transform hover:scale-105 shadow-2xl">
+                    <i class="fas fa-play-circle mr-3"></i>
+                    MULAI VOTING SEKARANG
+                </button>
+            </div>
+        </section>
+
+        <!-- Voting Process Section -->
+        <section id="votingProcess" class="hidden mb-20">
+            <!-- Step Indicator -->
+            <div class="max-w-4xl mx-auto mb-16">
+                <div class="flex justify-between items-center relative">
+                    <div class="absolute top-1/2 left-0 w-full h-2 bg-gray-200 rounded-full -translate-y-1/2 z-0"></div>
+                    
+                    <div class="step-indicator flex flex-col items-center relative z-10">
+                        <div class="step-circle bg-gradient-to-br from-blue-500 to-blue-600 text-white w-16 h-16 rounded-full flex items-center justify-center font-bold text-2xl step-1">
+                            1
+                        </div>
+                        <span class="mt-3 text-base font-semibold text-gray-800">Pilih Ikhwan</span>
+                    </div>
+                    
+                    <div class="step-indicator flex flex-col items-center relative z-10">
+                        <div class="step-circle bg-gray-300 text-gray-700 w-16 h-16 rounded-full flex items-center justify-center font-bold text-2xl step-2">
+                            2
+                        </div>
+                        <span class="mt-3 text-base font-medium text-gray-500">Pilih Akhwat</span>
+                    </div>
+                    
+                    <div class="step-indicator flex flex-col items-center relative z-10">
+                        <div class="step-circle bg-gray-300 text-gray-700 w-16 h-16 rounded-full flex items-center justify-center font-bold text-2xl step-3">
+                            3
+                        </div>
+                        <span class="mt-3 text-base font-medium text-gray-500">Konfirmasi</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 1: Choose Ikhwan -->
+            <div id="stepIkhwan" class="voting-step">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-900 mb-4">
+                        Pilih Kandidat Ikhwan
+                    </h2>
+                    <p class="text-lg text-gray-700 max-w-2xl mx-auto">
+                        Silakan pilih <span class="font-bold text-blue-600">SATU</span> kandidat ikhwan.
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="ikhwanSelection"></div>
+                
+                <div class="text-center mt-16">
+                    <button id="nextToAkhwatBtn" onclick="nextStep('stepAkhwat')" class="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold py-4 px-12 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-xl opacity-50 cursor-not-allowed" disabled>
+                        Lanjut ke Pemilihan Akhwat <i class="fas fa-arrow-right ml-3"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Step 2: Choose Akhwat -->
+            <div id="stepAkhwat" class="voting-step hidden">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-900 mb-4">
+                        Pilih Kandidat Akhwat
+                    </h2>
+                    <p class="text-lg text-gray-700 max-w-2xl mx-auto">
+                        Silakan pilih <span class="font-bold text-pink-600">SATU</span> kandidat akhwat.
+                    </p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="akhwatSelection"></div>
+                
+                <div class="text-center mt-16 flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-6">
+                    <button onclick="backStep('stepIkhwan')" class="bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white font-bold py-4 px-10 rounded-xl transition-all duration-300 transform hover:scale-105">
+                        <i class="fas fa-arrow-left mr-3"></i> Kembali ke Ikhwan
+                    </button>
+                    <button id="confirmVoteBtn" onclick="nextStep('stepConfirmation')" class="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold py-4 px-12 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-xl opacity-50 cursor-not-allowed" disabled>
+                        Lanjut ke Konfirmasi <i class="fas fa-check ml-3"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Step 3: Confirmation -->
+            <div id="stepConfirmation" class="voting-step hidden">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-900 mb-4">
+                        Konfirmasi Pilihan Anda
+                    </h2>
+                    <p class="text-lg text-gray-700 max-w-2xl mx-auto">
+                        Silakan periksa kembali pilihan Anda sebelum mengkonfirmasi.
+                    </p>
+                </div>
+                
+                <div class="max-w-5xl mx-auto bg-gradient-to-br from-white to-gray-50 p-10 rounded-3xl shadow-2xl mb-12 border border-gray-200">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-10 text-center pb-6 border-b border-gray-200">
+                        <i class="fas fa-clipboard-check text-green-600 mr-3"></i>
+                        Ringkasan Pilihan Anda
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 mb-12">
+                        <!-- Selected Ikhwan -->
+                        <div class="p-8 rounded-2xl border-2 border-blue-300 bg-gradient-to-br from-blue-50 to-white shadow-lg">
+                            <h4 class="font-bold text-gray-800 mb-6 text-center text-xl">
+                                <i class="fas fa-male text-blue-600 mr-3"></i>
+                                Kandidat Ikhwan Terpilih
+                            </h4>
+                            <div id="selectedIkhwanSummary" class="text-center">
+                                <div class="text-gray-400 italic mb-6">
+                                    <i class="fas fa-user-clock text-2xl mb-3"></i>
+                                    <p class="text-lg">Belum memilih kandidat ikhwan</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Selected Akhwat -->
+                        <div class="p-8 rounded-2xl border-2 border-pink-300 bg-gradient-to-br from-pink-50 to-white shadow-lg">
+                            <h4 class="font-bold text-gray-800 mb-6 text-center text-xl">
+                                <i class="fas fa-female text-pink-600 mr-3"></i>
+                                Kandidat Akhwat Terpilih
+                            </h4>
+                            <div id="selectedAkhwatSummary" class="text-center">
+                                <div class="text-gray-400 italic mb-6">
+                                    <i class="fas fa-user-clock text-2xl mb-3"></i>
+                                    <p class="text-lg">Belum memilih kandidat akhwat</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200 rounded-2xl p-8 mb-10">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0">
+                                <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-yellow-500 to-orange-500 text-white rounded-2xl">
+                                    <i class="fas fa-exclamation-triangle text-2xl"></i>
+                                </div>
+                            </div>
+                            <div class="ml-6">
+                                <h4 class="text-xl font-bold text-yellow-800 mb-3">Peringatan Penting!</h4>
+                                <p class="text-yellow-700">
+                                    Setelah Anda mengkonfirmasi pilihan, suara Anda tidak dapat diubah kembali.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-8">
+                        <button onclick="editVote()" class="bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white font-bold py-4 px-12 rounded-xl transition-all duration-300 transform hover:scale-105">
+                            <i class="fas fa-edit mr-3"></i>Ubah Pilihan
+                        </button>
+                        <button onclick="submitVoteToFirebase()" class="bg-gradient-to-r from-green-600 via-green-700 to-emerald-600 hover:from-green-700 hover:via-green-800 hover:to-emerald-700 text-white font-bold py-4 px-14 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-xl">
+                            <i class="fas fa-check-circle mr-3"></i>
+                            Konfirmasi & Kirim Suara
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Thank You Section -->
+        <section id="thankYouSection" class="hidden mb-20">
+            <div class="max-w-4xl mx-auto bg-gradient-to-br from-white to-blue-50 p-12 rounded-3xl shadow-2xl border border-blue-200">
+                <div class="flex justify-center mb-10">
+                    <div class="relative">
+                        <div class="absolute inset-0 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full blur-xl opacity-50"></div>
+                        <div class="relative bg-gradient-to-br from-green-500 to-emerald-600 w-32 h-32 rounded-full flex items-center justify-center shadow-2xl">
+                            <i class="fas fa-check text-5xl text-white"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+                        TERIMA KASIH!
+                    </h2>
+                    <p class="text-xl text-gray-700 max-w-2xl mx-auto">
+                        Suara Anda telah berhasil direkam dengan aman.
+                    </p>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-8 shadow-lg mb-10">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-8 text-center">
+                        Detail Partisipasi Anda
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="p-6 rounded-xl border border-blue-100 bg-blue-50">
+                            <div class="flex items-center mb-3">
+                                <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center mr-4">
+                                    <i class="fas fa-clock text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800">Waktu Voting</h4>
+                                    <p id="voteTime" class="text-blue-700 font-semibold text-lg mt-1">-</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="p-6 rounded-xl border border-green-100 bg-green-50">
+                            <div class="flex items-center mb-3">
+                                <div class="w-12 h-12 bg-green-100 text-green-600 rounded-xl flex items-center justify-center mr-4">
+                                    <i class="fas fa-fingerprint text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-gray-800">ID Voting</h4>
+                                    <p id="voteId" class="text-green-700 font-semibold text-lg mt-1">-</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                    <button onclick="backToHome()" class="bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-bold py-4 px-12 rounded-xl transition-all duration-300 transform hover:scale-105">
+                        <i class="fas fa-home mr-3"></i>Kembali ke Beranda
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-gradient-to-r from-gray-900 via-gray-800 to-black text-white pt-12 pb-8 mt-auto">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
+                <div class="footer-section">
+                    <div class="flex items-center mb-6">
+                        <div class="bg-gradient-to-r from-blue-500 to-purple-500 p-3 rounded-2xl mr-4">
+                            <i class="fas fa-vote-yea text-white text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold">OSSIP 2026</h3>
+                            <p class="text-gray-400 text-sm mt-1">Voting Digital</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-6">
+                        Sistem pemilihan digital untuk Organisasi Siswa Santri Insan Pratama periode 2026-2027.
+                    </p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 class="text-xl font-bold mb-6">Menu Cepat</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-400 hover:text-white">Beranda</a></li>
+                        <li><a href="javascript:void(0)" onclick="startVotingNow()" class="text-gray-400 hover:text-white">Mulai Voting</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 class="text-xl font-bold mb-6">Kontak Kami</h4>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt text-blue-500 mt-1 mr-3"></i>
+                            <span class="text-gray-400">SMA Insan Pratama</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope text-blue-500 mr-3"></i>
+                            <span class="text-gray-400">panitia@ossip2026.sch.id</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 class="text-xl font-bold mb-6">Status Voting</h4>
+                    <div class="bg-gray-800/50 p-6 rounded-xl">
+                        <div class="text-center">
+                            <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full mb-4">
+                                <i class="fas fa-vote-yea text-white text-2xl"></i>
+                            </div>
+                            <h5 id="voteCount" class="text-lg font-bold mb-2">Voting Aktif</h5>
+                            <button onclick="startVotingNow()" class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold py-3 rounded-lg">
+                                <i class="fas fa-play mr-2"></i>Voting Sekarang
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Loading Overlay - DIPERBAIKI -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-content">
+            <div class="loader"></div>
+            <h3 class="text-xl font-bold text-white mb-2">Mengirim Suara</h3>
+            <p class="text-blue-100">Mohon tunggu sebentar...</p>
+            <div class="mt-6">
+                <div class="w-2 h-2 bg-white rounded-full animate-pulse inline-block mx-1"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-pulse delay-150 inline-block mx-1"></div>
+                <div class="w-2 h-2 bg-white rounded-full animate-pulse delay-300 inline-block mx-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DIPERBAIKI -->
+    <script>
+        // ============================================
+        // FIREBASE CONFIGURATION
+        // ============================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAHamBrmgrUH0OrezAf7j7UWzKyqbP7HWI",
+            authDomain: "ossip-voting.firebaseapp.com",
+            projectId: "ossip-voting",
+            storageBucket: "ossip-voting.firebasestorage.app",
+            messagingSenderId: "65254067181",
+            appId: "1:65254067181:web:0bc929fbda9a38859e35e4",
+            measurementId: "G-5R3CKDHJT4"
+        };
+
+        // Initialize Firebase
+        try {
+            firebase.initializeApp(firebaseConfig);
+            console.log("✅ Firebase initialized");
+        } catch (error) {
+            console.error("❌ Firebase initialization error:", error);
+        }
+        
+        const db = firebase.firestore();
+        const votesCollection = db.collection('votes');
+        const countersCollection = db.collection('counters');
+
+        // ============================================
+        // GLOBAL VARIABLES
+        // ============================================
+        let selectedIkhwan = null;
+        let selectedAkhwat = null;
+        let voteSubmitted = false;
+        let voteId = null;
+        
+        // Candidate data
+        const kandidatIkhwan = [
+            { 
+                id: 1, 
+                name: "MUHAMAD FADLAN ARFANI", 
+                kelas: "XI-D", 
+                umur: "17 Tahun", 
+                avatar: "assets/kandidat1.jpg"
+            },
+            { 
+                id: 2, 
+                name: "PRAMUDITA AULADI", 
+                kelas: "XI-D", 
+                umur: "16 Tahun", 
+                avatar: "assets/kandidat2.jpg"
+            },
+            { 
+                id: 3, 
+                name: "DHARMA ALIF SAPUTRA", 
+                kelas: "XI-D", 
+                umur: "16 Tahun", 
+                avatar: "assets/kandidat3.png"
+            }
+        ];
+        
+        const kandidatAkhwat = [
+            { 
+                id: 4, 
+                name: "AMRELINA", 
+                kelas: "XI-A", 
+                umur: "17 Tahun", 
+                avatar: "assets/kandidat4.jpg"
+            },
+            { 
+                id: 5, 
+                name: "KHOLIDAH IZZATI", 
+                kelas: "XI-A", 
+                umur: "16 Tahun", 
+                avatar: "assets/kandidat5.jpg"
+            },
+            { 
+                id: 6, 
+                name: "NAVA AISILA HASNA", 
+                kelas: "XI-B", 
+                umur: "16 Tahun", 
+                avatar: "assets/kandidat6.jpg"
+            }
+        ];
+
+        // ============================================
+        // FUNGSI UTILITAS
+        // ============================================
+
+        // Show/hide loading
+        function showLoading(show) {
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) {
+                if (show) {
+                    overlay.classList.add('active');
+                } else {
+                    overlay.classList.remove('active');
+                }
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            alert("❌ " + message);
+        }
+
+        // Generate random ID
+        function generateVoteId() {
+            return 'VOTE-' + Date.now() + '-' + Math.random().toString(36).substr(2, 8).toUpperCase();
+        }
+
+        // ============================================
+        // FUNGSI VOTING
+        // ============================================
+
+        // Start voting
+        function startVotingNow() {
+            console.log("🚀 Starting voting...");
+            
+            // Reset jika sudah submit
+            if (voteSubmitted) {
+                resetVoting();
+            }
+            
+            // Tampilkan voting process
+            const votingProcess = document.getElementById('votingProcess');
+            const thankYouSection = document.getElementById('thankYouSection');
+            
+            if (votingProcess) {
+                votingProcess.classList.remove('hidden');
+                thankYouSection.classList.add('hidden');
+                
+                // Tampilkan step pertama
+                showStep('stepIkhwan');
+                
+                // Render kandidat
+                renderCandidates();
+                
+                // Scroll ke atas
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Tampilkan step
+        function showStep(stepId) {
+            // Sembunyikan semua step
+            document.querySelectorAll('.voting-step').forEach(step => {
+                step.classList.add('hidden');
+            });
+            
+            // Tampilkan step yang diminta
+            const stepElement = document.getElementById(stepId);
+            if (stepElement) {
+                stepElement.classList.remove('hidden');
+            }
+            
+            // Update indicator
+            updateStepIndicator(stepId);
+        }
+
+        // Update step indicator
+        function updateStepIndicator(stepId) {
+            const steps = document.querySelectorAll('.step-circle');
+            steps.forEach(step => step.classList.remove('bg-gradient-to-br', 'from-blue-500', 'to-blue-600'));
+            
+            if (stepId === 'stepIkhwan') {
+                document.querySelector('.step-1').classList.add('bg-gradient-to-br', 'from-blue-500', 'to-blue-600', 'text-white');
+            } 
+            else if (stepId === 'stepAkhwat') {
+                document.querySelector('.step-1').classList.add('bg-gradient-to-br', 'from-blue-500', 'to-blue-600', 'text-white');
+                document.querySelector('.step-2').classList.add('bg-gradient-to-br', 'from-blue-500', 'to-blue-600', 'text-white');
+            } 
+            else if (stepId === 'stepConfirmation') {
+                steps.forEach(step => step.classList.add('bg-gradient-to-br', 'from-blue-500', 'to-blue-600', 'text-white'));
+            }
+        }
+
+        // Render kandidat
+        function renderCandidates() {
+            // Render ikhwan
+            const ikhwanContainer = document.getElementById('ikhwanSelection');
+            const akhwatContainer = document.getElementById('akhwatSelection');
+            
+            if (!ikhwanContainer || !akhwatContainer) return;
+            
+            ikhwanContainer.innerHTML = '';
+            akhwatContainer.innerHTML = '';
+            
+            // Render ikhwan
+            kandidatIkhwan.forEach(kandidat => {
+                const isSelected = selectedIkhwan === kandidat.id;
+                const card = createCandidateCard(kandidat, 'ikhwan', isSelected);
+                ikhwanContainer.appendChild(card);
+            });
+            
+            // Render akhwat
+            kandidatAkhwat.forEach(kandidat => {
+                const isSelected = selectedAkhwat === kandidat.id;
+                const card = createCandidateCard(kandidat, 'akhwat', isSelected);
+                akhwatContainer.appendChild(card);
+            });
+            
+            updateNavigationButtons();
+            updateConfirmationSummary();
+        }
+
+        // Buat card kandidat
+        function createCandidateCard(kandidat, type, isSelected) {
+            const card = document.createElement('div');
+            const colors = type === 'ikhwan' ? {
+                bgClass: 'ikhwan',
+                text: 'text-blue-600',
+                border: 'border-blue-500',
+                gradient: 'from-blue-500 to-blue-700'
+            } : {
+                bgClass: 'akhwat',
+                text: 'text-pink-600',
+                border: 'border-pink-500',
+                gradient: 'from-pink-500 to-pink-700'
+            };
+            
+            card.className = `bg-white rounded-2xl shadow-xl overflow-hidden transition-all duration-300 hover:-translate-y-2 border-2 ${isSelected ? colors.border + ' border-4' : 'border-transparent'}`;
+            
+            card.innerHTML = `
+                <div class="candidate-photo-bg ${colors.bgClass} relative">
+                    <div class="absolute top-4 right-4">
+                        <span class="bg-white/20 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm font-semibold">
+                            Kandidat ${kandidat.id}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="flex justify-center">
+                    <div class="candidate-avatar-fix rounded-full overflow-hidden cursor-pointer" onclick="selectCandidate(${kandidat.id}, '${type}')">
+                        <img src="${kandidat.avatar}" alt="${kandidat.name}" 
+                             onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(kandidat.name)}&background=3b82f6&color=fff&size=256';">
+                    </div>
+                </div>
+                
+                <div class="px-6 pb-8 text-center">
+                    <h3 class="text-xl font-bold text-gray-900 mb-3" title="${kandidat.name}">
+                        ${kandidat.name}
+                    </h3>
+                    
+                    <div class="flex flex-col gap-2 mb-6">
+                        <div class="flex items-center justify-center gap-2 text-gray-600">
+                            <i class="fas fa-user-graduate ${colors.text}"></i>
+                            <span class="font-medium">${kandidat.kelas}</span>
+                        </div>
+                        <div class="flex items-center justify-center gap-2 text-gray-600">
+                            <i class="fas fa-birthday-cake ${colors.text}"></i>
+                            <span class="font-medium">${kandidat.umur}</span>
+                        </div>
+                    </div>
+                    
+                    <button onclick="selectCandidate(${kandidat.id}, '${type}')" 
+                            class="w-full bg-gradient-to-r ${isSelected ? 'from-green-500 to-green-600' : colors.gradient} hover:opacity-90 text-white font-semibold py-3 rounded-xl transition-all duration-300">
+                        ${isSelected ? '<i class="fas fa-check mr-2"></i>Terpilih' : '<i class="fas fa-user-plus mr-2"></i>Pilih Kandidat Ini'}
+                    </button>
+                </div>
+            `;
+            
+            return card;
+        }
+
+        // Pilih kandidat
+        function selectCandidate(id, type) {
+            console.log(`🎯 Selecting ${type}: ${id}`);
+            
+            if (type === 'ikhwan') {
+                selectedIkhwan = id;
+            } else {
+                selectedAkhwat = id;
+            }
+            
+            renderCandidates();
+        }
+
+        // Update konfirmasi
+        function updateConfirmationSummary() {
+            const ikhwan = kandidatIkhwan.find(k => k.id == selectedIkhwan);
+            const akhwat = kandidatAkhwat.find(k => k.id == selectedAkhwat);
+            
+            const ikhwanSummary = document.getElementById('selectedIkhwanSummary');
+            const akhwatSummary = document.getElementById('selectedAkhwatSummary');
+            
+            if (ikhwanSummary) {
+                if (ikhwan) {
+                    ikhwanSummary.innerHTML = `
+                        <div class="flex flex-col items-center">
+                            <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-blue-200 mb-4">
+                                <img src="${ikhwan.avatar}" alt="${ikhwan.name}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="text-xl font-bold text-blue-700 mb-2">${ikhwan.name}</div>
+                            <p class="text-gray-600">${ikhwan.kelas}</p>
+                        </div>
+                    `;
+                }
+            }
+            
+            if (akhwatSummary) {
+                if (akhwat) {
+                    akhwatSummary.innerHTML = `
+                        <div class="flex flex-col items-center">
+                            <div class="w-24 h-24 rounded-full overflow-hidden border-4 border-pink-200 mb-4">
+                                <img src="${akhwat.avatar}" alt="${akhwat.name}" class="w-full h-full object-cover">
+                            </div>
+                            <div class="text-xl font-bold text-pink-700 mb-2">${akhwat.name}</div>
+                            <p class="text-gray-600">${akhwat.kelas}</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Update tombol navigasi
+        function updateNavigationButtons() {
+            const nextToAkhwatBtn = document.getElementById('nextToAkhwatBtn');
+            const confirmVoteBtn = document.getElementById('confirmVoteBtn');
+            
+            if (nextToAkhwatBtn) {
+                if (selectedIkhwan) {
+                    nextToAkhwatBtn.disabled = false;
+                    nextToAkhwatBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                    nextToAkhwatBtn.disabled = true;
+                    nextToAkhwatBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            }
+            
+            if (confirmVoteBtn) {
+                if (selectedIkhwan && selectedAkhwat) {
+                    confirmVoteBtn.disabled = false;
+                    confirmVoteBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                    confirmVoteBtn.disabled = true;
+                    confirmVoteBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            }
+        }
+
+        // Next step
+        function nextStep(stepId) {
+            if (stepId === 'stepAkhwat' && !selectedIkhwan) {
+                showError("Silakan pilih kandidat ikhwan terlebih dahulu!");
+                return;
+            }
+            
+            if (stepId === 'stepConfirmation' && (!selectedIkhwan || !selectedAkhwat)) {
+                showError("Silakan pilih kedua kandidat sebelum melanjutkan!");
+                return;
+            }
+            
+            showStep(stepId);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Back step
+        function backStep(stepId) {
+            showStep(stepId);
+        }
+
+        // Edit vote
+        function editVote() {
+            showStep('stepIkhwan');
+        }
+
+        // ============================================
+        // FIREBASE FUNCTIONS - DIPERBAIKI
+        // ============================================
+
+        // Submit vote ke Firebase
+        async function submitVoteToFirebase() {
+            console.log("🔥 Submitting vote to Firebase...");
+            
+            if (!selectedIkhwan || !selectedAkhwat) {
+                showError("Silakan pilih kedua kandidat!");
+                return;
+            }
+            
+            // Cek localStorage untuk mencegah spam
+            if (localStorage.getItem('hasVoted') === 'true') {
+                showError("Anda sudah melakukan voting sebelumnya!");
+                return;
+            }
+            
+            // Tampilkan loading
+            showLoading(true);
+            
+            try {
+                // Generate vote ID
+                voteId = generateVoteId();
+                
+                // Data yang akan dikirim
+                const voteData = {
+                    ikhwan: selectedIkhwan,
+                    akhwat: selectedAkhwat,
+                    ikhwanName: kandidatIkhwan.find(k => k.id == selectedIkhwan)?.name,
+                    akhwatName: kandidatAkhwat.find(k => k.id == selectedAkhwat)?.name,
+                    timestamp: new Date().toISOString(),
+                    voterId: voteId,
+                    userAgent: navigator.userAgent,
+                    ip: 'local'
+                };
+                
+                console.log("📤 Sending data:", voteData);
+                
+                // Simpan ke Firestore
+                const result = await votesCollection.add(voteData);
+                console.log("✅ Vote saved with ID:", result.id);
+                
+                // Update counters
+                await updateCounters();
+                
+                // Simpan di localStorage
+                localStorage.setItem('hasVoted', 'true');
+                localStorage.setItem('voteId', voteId);
+                localStorage.setItem('voteTime', new Date().toISOString());
+                
+                // Sembunyikan loading
+                showLoading(false);
+                
+                // Tampilkan thank you
+                showThankYou();
+                
+            } catch (error) {
+                console.error("❌ Error submitting vote:", error);
+                showLoading(false);
+                showError("Gagal mengirim suara: " + error.message);
+            }
+        }
+
+        // Update counters
+        async function updateCounters() {
+            try {
+                // Update ikhwan counter
+                const ikhwanRef = countersCollection.doc(`ikhwan_${selectedIkhwan}`);
+                await db.runTransaction(async (transaction) => {
+                    const doc = await transaction.get(ikhwanRef);
+                    if (doc.exists) {
+                        transaction.update(ikhwanRef, {
+                            count: firebase.firestore.FieldValue.increment(1)
+                        });
+                    } else {
+                        transaction.set(ikhwanRef, {
+                            count: 1,
+                            candidateId: selectedIkhwan,
+                            candidateName: kandidatIkhwan.find(k => k.id == selectedIkhwan)?.name
+                        });
+                    }
+                });
+                
+                // Update akhwat counter
+                const akhwatRef = countersCollection.doc(`akhwat_${selectedAkhwat}`);
+                await db.runTransaction(async (transaction) => {
+                    const doc = await transaction.get(akhwatRef);
+                    if (doc.exists) {
+                        transaction.update(akhwatRef, {
+                            count: firebase.firestore.FieldValue.increment(1)
+                        });
+                    } else {
+                        transaction.set(akhwatRef, {
+                            count: 1,
+                            candidateId: selectedAkhwat,
+                            candidateName: kandidatAkhwat.find(k => k.id == selectedAkhwat)?.name
+                        });
+                    }
+                });
+                
+                // Update total counter
+                const totalRef = countersCollection.doc('total');
+                await db.runTransaction(async (transaction) => {
+                    const doc = await transaction.get(totalRef);
+                    if (doc.exists) {
+                        transaction.update(totalRef, {
+                            count: firebase.firestore.FieldValue.increment(1)
+                        });
+                    } else {
+                        transaction.set(totalRef, {
+                            count: 1
+                        });
+                    }
+                });
+                
+                console.log("✅ Counters updated");
+                
+            } catch (error) {
+                console.error("Error updating counters:", error);
+            }
+        }
+
+        // Tampilkan thank you
+        function showThankYou() {
+            const votingProcess = document.getElementById('votingProcess');
+            const thankYouSection = document.getElementById('thankYouSection');
+            
+            if (votingProcess) votingProcess.classList.add('hidden');
+            if (thankYouSection) {
+                thankYouSection.classList.remove('hidden');
+                
+                // Update details
+                document.getElementById('voteTime').textContent = new Date().toLocaleString('id-ID');
+                document.getElementById('voteId').textContent = voteId || 'N/A';
+                
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // Reset voting
+        function resetVoting() {
+            selectedIkhwan = null;
+            selectedAkhwat = null;
+            
+            const votingProcess = document.getElementById('votingProcess');
+            const thankYouSection = document.getElementById('thankYouSection');
+            
+            if (votingProcess) votingProcess.classList.add('hidden');
+            if (thankYouSection) thankYouSection.classList.add('hidden');
+            
+            renderCandidates();
+        }
+
+        // Back to home
+        function backToHome() {
+            resetVoting();
+        }
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("🚀 Page loaded");
+            
+            // Test Firebase connection
+            testFirebaseConnection();
+            
+            // Setup event listeners
+            document.getElementById('votingBtn').addEventListener('click', startVotingNow);
+            
+            // Render initial candidates
+            renderCandidates();
+        });
+
+        // Test Firebase connection
+        async function testFirebaseConnection() {
+            try {
+                await db.collection('test').doc('test').set({
+                    test: true,
+                    timestamp: new Date().toISOString()
+                });
+                console.log("✅ Firebase connection successful");
+            } catch (error) {
+                console.error("❌ Firebase connection failed:", error);
+            }
+        }
+
+        // ============================================
+        // GLOBAL FUNCTIONS
+        // ============================================
+        window.startVotingNow = startVotingNow;
+        window.nextStep = nextStep;
+        window.backStep = backStep;
+        window.editVote = editVote;
+        window.submitVoteToFirebase = submitVoteToFirebase;
+        window.backToHome = backToHome;
+        window.selectCandidate = selectCandidate;
+
+    </script>
+</body>
+</html>
